@@ -7,6 +7,7 @@ import {
   integer,
   requireRule,
 } from "./rules.js";
+import { span, cycle, idle } from "./clock.js";
 import { standard, challenge } from "./challenge.js";
 import {
   programs,
@@ -303,13 +304,32 @@ export function advance(s, seconds) {
     "TIME",
     "Time outside the one-year run limit.",
   );
-  if (s.paused) return;
+  const stats = { ticks: 0, skipped: 0 };
+  if (s.paused) return stats;
+  const seen = new Map();
   let c = capacity(s);
-  for (let i = 0; i < seconds; i++) {
+  const end = s.time + seconds;
+  while (s.time < end) {
+    const left = end - s.time;
+    const skipped =
+      left > 1 &&
+      (idle(s, left) ||
+        (left >= 7200 && s.time % 120 === 0 && cycle(s, left, seen)));
+    if (skipped) {
+      stats.skipped += skipped;
+      continue;
+    }
+    const previous =
+      left > 2
+        ? { raw: s.raw, sorted: s.sorted, feed: s.feed, stock: s.stock }
+        : null;
     if (s.order || s.expedition) {
       jobs(s);
       c = capacity(s);
     }
     tick(s, c, market(s));
+    stats.ticks++;
+    if (previous) stats.skipped += span(s, c, previous, end - s.time);
   }
+  return stats;
 }

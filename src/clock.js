@@ -76,12 +76,7 @@ export function idle(s, left) {
     return 0;
   if (s.result === null && s.config.deadline) return 0;
   const dry = s.diesel && !s.fuel && (!s.refill || s.cash < 6000n);
-  const empty =
-    !s.level.drill &&
-    !s.raw &&
-    !s.sorted &&
-    !s.feed &&
-    !s.transit.some(Boolean);
+  const empty = !s.level.drill;
   const full =
     !s.open &&
     s.raw === s.config.bins + s.level.shed * 20 &&
@@ -90,7 +85,7 @@ export function idle(s, left) {
     s.transit[0] > 0 &&
     !s.diesel;
   if (!dry && !empty && !full) return 0;
-  if (!dry && s.diesel) return 0;
+  if (!dry && s.diesel && !empty) return 0;
   s.time += left;
   return left;
 }

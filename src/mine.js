@@ -232,7 +232,7 @@ function tick(s, c, weather) {
     pay(s, 6000n);
     s.fuel = 600;
   }
-  const powered = !stalled && (!s.diesel || s.fuel > 0);
+  const powered = s.level.drill > 0 && !stalled && (!s.diesel || s.fuel > 0);
   if (powered && s.diesel) s.fuel--;
   let drill = 0,
     screen = 0,

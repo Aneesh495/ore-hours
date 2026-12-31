@@ -6,12 +6,12 @@ export function bottleneck(s) {
   const c = capacity(s);
   if (s.paused) return "Paused";
   if (!s.open) return "Closed feed";
-  if (s.diesel && !s.fuel && !s.refill) return "Fuel";
+  if (s.diesel && !s.fuel && (!s.refill || s.cash < 6000n)) return "Fuel";
   if (s.service) return "Service";
   if (s.overheat) return "Heat";
   if (market(s).outage) return "Rockfall";
   if (s.stock === c.bin) return "Storage";
-  if (!c.drill && !s.raw) return "Hand crank";
+  if (!c.drill) return "Hand crank";
   if (s.layout === "drift" && s.cash < 20n) return "Overburden";
   const limits = [
     ["Drill", c.drill],
@@ -21,7 +21,17 @@ export function bottleneck(s) {
     ["Power", Math.floor(c.power / 2)],
     ["Cooling", Math.floor(c.cooling / (1 + c.heat))],
   ];
-  return limits.reduce((a, b) => (a[1] <= b[1] ? a : b))[0];
+  const min = limits.reduce((a, b) => (a[1] <= b[1] ? a : b))[1];
+  return limits
+    .filter(
+      (entry, index) =>
+        entry[1] === min &&
+        (index < 4 ||
+          (index === 4 && c.power < 2 * min + 2) ||
+          (index === 5 && s.heat > 0)),
+    )
+    .map((entry) => entry[0])
+    .join(" + ");
 }
 export function projection(s, seconds = 60) {
   const copy = structuredClone(s);

@@ -1,7 +1,7 @@
 import { mine, act, advance } from "./mine.js";
 import { save, resume, parse, relation } from "./save.js";
 import { restore, checkpoint } from "./storage.js";
-import { dollars, YEAR } from "./rules.js";
+import { dollars, YEAR, encode } from "./rules.js";
 import { render, el, initView } from "./view.js";
 import { settings } from "./settings.js";
 import { connectController } from "./controller.js";
@@ -17,8 +17,9 @@ let message = "";
 let last = performance.now();
 let dirty = true;
 function resumeShift(data) {
-  const report = resume(data.s, data.wall, Date.now());
-  s = data.s;
+  const next = structuredClone(data.s);
+  const report = resume(next, data.wall, Date.now());
+  s = next;
   wall = report.wall;
   id = data.id;
   message = report.rollback
@@ -41,10 +42,10 @@ try {
 } catch (error) {
   warning = error.message + " Export to keep this session.";
 }
-function persist() {
+function persist(parent = current.head) {
   if (warning || !dirty || study) return;
   try {
-    current = checkpoint(localStorage, current, s, wall, id);
+    current = checkpoint(localStorage, current, s, wall, id, parent);
     dirty = false;
   } catch (error) {
     warning = error.message + " Export to keep this session.";
@@ -113,7 +114,12 @@ document.addEventListener("click", (event) => {
     );
 });
 document.addEventListener("keydown", (event) => {
-  if (el("options").open || event.altKey || event.ctrlKey || event.metaKey)
+  if (
+    document.querySelector("dialog[open]") ||
+    event.altKey ||
+    event.ctrlKey ||
+    event.metaKey
+  )
     return;
   if (
     event.code === "Space" &&
@@ -147,11 +153,12 @@ if (!study)
   settings({
     start(config) {
       s = mine(config);
+      id = crypto.randomUUID();
       wall = Date.now();
       last = performance.now();
       message = "";
       dirty = true;
-      persist();
+      persist(null);
       select("workshop");
     },
     replace(body) {
@@ -172,11 +179,14 @@ if (!study)
       )
         return;
       resumeShift(data);
-      persist();
+      persist(data);
       el("options").close();
       select("workshop");
     },
-    exportSave: () => save(s, wall, current.head, id),
+    exportSave: () =>
+      !dirty && current.head
+        ? encode(current.head)
+        : save(s, wall, current.head, id),
     info: () =>
       warning ||
       s.config.name +

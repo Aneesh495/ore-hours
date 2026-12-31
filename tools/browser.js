@@ -127,7 +127,27 @@ try {
   await click("export");
   const file = await pending;
   const save = readFileSync(await file.path());
-  assert.deepEqual(parse(save.toString()).s, closed);
+  const exported = parse(save.toString());
+  assert.deepEqual(exported.s, closed);
+  assert.equal(
+    exported.hash,
+    parse(
+      await page.evaluate(() =>
+        localStorage.getItem(localStorage.getItem("ore-hours.head")),
+      ),
+    ).hash,
+  );
+  await page
+    .locator("#upload")
+    .setInputFiles({
+      name: "duplicate.json",
+      mimeType: "application/json",
+      buffer: save,
+    });
+  await page.waitForFunction(() =>
+    document.querySelector("#notice").textContent.includes("Already loaded"),
+  );
+  assert.deepEqual(await state(), closed);
   await page.locator("#rule-bins").fill("3");
   await page.locator("#editor button[type=submit]").click();
   assert.match(await text("notice"), /bins/);
@@ -139,6 +159,14 @@ try {
   await click("settings");
   await page.locator("#scenarios button").nth(1).click();
   assert.equal((await state()).config.name, "Black ice");
+  assert.notEqual(
+    parse(
+      await page.evaluate(() =>
+        localStorage.getItem(localStorage.getItem("ore-hours.head")),
+      ),
+    ).id,
+    exported.id,
+  );
   await click("settings");
   await page.locator("#upload").setInputFiles({
     name: "save.json",
@@ -147,6 +175,13 @@ try {
   });
   await page.waitForFunction(() => !document.querySelector("dialog").open);
   assert.deepEqual(await state(), closed);
+  const restored = parse(
+    await page.evaluate(() =>
+      localStorage.getItem(localStorage.getItem("ore-hours.head")),
+    ),
+  );
+  assert.equal(restored.parent, exported.hash);
+  assert.equal(restored.id, exported.id);
   await click("feed");
   await click("pause");
   await page.locator("[data-page=office]").click();
@@ -224,6 +259,8 @@ try {
       "export",
       "preset",
       "import",
+      "duplicate import",
+      "save lineage",
       "motion",
       "operations",
       "journal",

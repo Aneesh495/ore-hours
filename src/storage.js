@@ -21,7 +21,7 @@ export function restore(store) {
     };
   }
 }
-export function checkpoint(store, current, s, wall, id) {
+export function checkpoint(store, current, s, wall, id, parent = current.head) {
   const live = restore(store);
   requireRule(
     live.head?.hash === current.head?.hash && live.slot === current.slot,
@@ -29,7 +29,7 @@ export function checkpoint(store, current, s, wall, id) {
     "Another tab changed this mine. Export a copy and reload.",
   );
   const slot = slots.find((k) => k !== current.slot);
-  const text = save(s, wall, current.head, id);
+  const text = save(s, Math.max(wall, live.head?.wall || 0), parent, id);
   store.setItem(slot, text);
   const head = parse(store.getItem(slot));
   requireRule(

@@ -44,6 +44,31 @@ test("stale tabs and two copies of one revision cannot replace a checkpoint sile
   assert.throws(() => checkpoint(store, a, s, 300), { code: "CONFLICT" });
   assert.equal(restore(store).head.hash, b.head.hash);
 });
+test("import keeps its parent and a new shift gets its own lineage", () => {
+  const store = storage();
+  const first = checkpoint(store, restore(store), mine(), 5000, "first");
+  const second = checkpoint(store, first, mine(), 3000, "second", null);
+  assert.equal(second.head.id, "second");
+  assert.equal(second.head.wall, 5000);
+  assert.equal(second.head.revision, 1);
+  const received = checkpoint(
+    store,
+    second,
+    first.head.s,
+    6000,
+    first.head.id,
+    first.head,
+  );
+  assert.equal(received.head.id, first.head.id);
+  assert.equal(received.head.parent, first.head.hash);
+  assert.equal(relation(first.head, received.head), "next");
+  assert.equal(relation(first.head, parse(encode(first.head))), "duplicate");
+  assert.throws(
+    () =>
+      checkpoint(store, second, first.head.s, 7000, first.head.id, first.head),
+    { code: "CONFLICT" },
+  );
+});
 test("offline cap, pauses and rollback respect a monotone wall watermark", () => {
   const s = mine();
   const ret = resume(s, 1000, 999);

@@ -2,7 +2,8 @@ import { chromium } from "playwright-core";
 import { pathToFileURL } from "node:url";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
-import { parse } from "../src/save.js";
+import { parse, save as encodeSave } from "../src/save.js";
+import { play } from "./strategy.js";
 const path = process.argv[2] || "dist/Ore-Hours.html";
 const executablePath =
   process.env.CHROME ||
@@ -22,6 +23,12 @@ try {
     acceptDownloads: true,
   });
   const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.padButtons = Array.from({ length: 10 }, () => ({ pressed: false }));
+    Object.defineProperty(navigator, "getGamepads", {
+      value: () => [{ buttons: window.padButtons }],
+    });
+  });
   page.setDefaultTimeout(5000);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("request", (req) => {
@@ -41,13 +48,25 @@ try {
   assert.equal(await text("cash"), "$0.00");
   await page.screenshot({ path: shots + "/first.png", fullPage: true });
   assert.equal(await text("dispatch"), "Ship now");
+  await click("sound");
+  await page.waitForFunction(
+    () => document.querySelector("#music").currentTime > 0,
+  );
+  await click("sound");
+  assert.equal(await text("sound"), "Sound off");
+  await page.locator("#crank").focus();
   await page.keyboard.press("Space");
   await page.waitForFunction(
     () => document.querySelector("#shift").textContent !== "00:00:00",
   );
   assert.equal((await state()).raw, 1);
   await page.keyboard.press("p");
-  for (let i = 0; i < 5; i++) await page.keyboard.press("Space");
+  await page.evaluate(() => (window.padButtons[0].pressed = true));
+  await page.waitForFunction(() =>
+    document.querySelector("#sell").textContent.startsWith("Sell 2 "),
+  );
+  await page.evaluate(() => (window.padButtons[0].pressed = false));
+  for (let i = 0; i < 4; i++) await page.keyboard.press("Space");
   await click("sell");
   assert.equal(await text("cash"), "$12.00");
   await click("buy-drill");
@@ -74,16 +93,23 @@ try {
   const file = await pending;
   const save = readFileSync(await file.path());
   assert.deepEqual(parse(save.toString()).s, closed);
+  await page.locator("#rule-bins").fill("3");
+  await page.locator("#editor button[type=submit]").click();
+  assert.match(await text("notice"), /bins/);
+  await page.locator("#rule-bins").fill("16");
+  await page.locator("#rule-name").fill("Test drift");
+  await page.locator("#editor button[type=submit]").click();
+  assert.equal((await state()).config.bins, 16);
+  assert.equal((await state()).config.name, "Test drift");
+  await click("settings");
   await page.locator("#scenarios button").nth(1).click();
   assert.equal((await state()).config.name, "Black ice");
   await click("settings");
-  await page
-    .locator("#upload")
-    .setInputFiles({
-      name: "save.json",
-      mimeType: "application/json",
-      buffer: save,
-    });
+  await page.locator("#upload").setInputFiles({
+    name: "save.json",
+    mimeType: "application/json",
+    buffer: save,
+  });
   await page.waitForFunction(() => !document.querySelector("dialog").open);
   assert.deepEqual(await state(), closed);
   await click("feed");
@@ -98,6 +124,32 @@ try {
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   );
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const late = play("heat").s;
+  late.paused = true;
+  await click("settings");
+  await page
+    .locator("#upload")
+    .setInputFiles({
+      name: "late.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(encodeSave(late, Date.now())),
+    });
+  await page.waitForFunction(() => !document.querySelector("dialog").open);
+  await page.locator("[data-page=journal]").click();
+  await page.locator("[data-act=prestige][data-arg=hands]").click();
+  assert.equal((await state()).prestige, 1);
+  assert.ok((await state()).badges.includes("Deep Bell"));
+  await page.locator("[data-page=office]").click();
+  await page.locator("[data-act=ship]").click();
+  await click("speed");
+  await click("speed");
+  await page.waitForFunction(
+    () => !document.querySelector("#dispatch").disabled,
+  );
+  await click("pause");
+  await click("dispatch");
+  assert.ok((await state()).shipped > 0);
   assert.deepEqual(errors, []);
   const result = {
     browser: browser.version(),
@@ -117,6 +169,11 @@ try {
       "operations",
       "journal",
       "mobile",
+      "audio playback",
+      "simulated gamepad",
+      "custom rule validation",
+      "charter",
+      "manual dispatch",
     ],
     errors,
   };

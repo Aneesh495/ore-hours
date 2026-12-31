@@ -439,7 +439,10 @@ export function render(s, message) {
         : s.result !== null
           ? "Cleared"
           : s.config.target + " bars by " + clock(s.config.deadline))
-    : "";
+    : s.config.target !== 5000
+      ? " · " +
+        (s.result !== null ? "Cleared" : s.config.target + " bar target")
+      : "";
   draw(
     "goal",
     '<div class="row"><b>' +

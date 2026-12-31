@@ -121,6 +121,23 @@ export function capacity(s) {
 }
 export function act(s, kind, arg) {
   const c = capacity(s);
+  const needsArg = [
+    "buy",
+    "layout",
+    "order",
+    "study",
+    "crew",
+    "trip",
+    "speed",
+    "prestige",
+  ].includes(kind);
+  requireRule(
+    needsArg
+      ? typeof arg === "string" || kind === "speed"
+      : arg === undefined || arg === null,
+    "ARGUMENT",
+    "Invalid action argument.",
+  );
   switch (kind) {
     case "crank": {
       requireRule(

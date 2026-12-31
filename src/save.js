@@ -97,6 +97,27 @@ export function validate(s) {
         : s.shipped >= s.config.target,
   );
   valid(s.rich <= s.bars);
+  valid(
+    s.version === s.config.version &&
+      (s.prestige === 0) === (s.program === null),
+  );
+  valid(
+    s.stage >= 1 || (s.layout === "bench" && s.crew === "solo" && !s.order),
+  );
+  valid(
+    s.stage >= 2 ||
+      (!s.expedition && !s.research.length && !s.discoveries.length),
+  );
+  valid(s.stage >= 4 || !s.broker);
+  valid((s.crew !== "robots" && !s.refill) || s.research.includes("robotics"));
+  valid(
+    s.level.drill > 0 || s.hauled + s.screened + s.melted + s.shipped === 0,
+  );
+  valid(
+    s.transit.length >= s.config.delay &&
+      s.transit.length <= s.config.delay + 2,
+  );
+
   if (s.expedition !== null) {
     exact(s.expedition, ["key", "arrival"]);
     valid(

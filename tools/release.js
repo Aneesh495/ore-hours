@@ -26,21 +26,19 @@ const output = "dist/release";
 mkdirSync(output, { recursive: true });
 const html = "Ore-Hours.html";
 const archive = "ore-hours-evidence.zip";
+const trial = "Ore-Hours-Playtest.html";
 const notes = "RELEASE.md";
 const evidence = readdirSync(root)
   .filter((f) => /\.(json|svg|png)$/.test(f))
   .sort();
-for (const file of [
-  "first.png",
-  "operations.png",
-  "mobile.png",
-  "browser.json",
-])
-  assert.ok(evidence.includes(file));
-const browser = get("browser.json");
-assert.equal(browser.offline, true);
-assert.deepEqual(browser.errors, []);
-copyFileSync("dist/" + html, join(output, html));
+assert.equal(proof.browserCheckpoints, 37);
+assert.equal(proof.browsers.reports.length, 3);
+assert.equal(sha("dist/" + html), proof.browsers.game);
+assert.equal(sha("dist/" + trial), proof.browsers.playtest);
+for (const f of [html, trial]) copyFileSync("dist/" + f, join(output, f));
+const browserList = proof.browsers.reports
+  .map((b) => b.engine + " " + b.version)
+  .join(", ");
 execFileSync(
   "zip",
   ["-q", "-X", join(process.cwd(), output, archive), ...evidence],
@@ -77,16 +75,20 @@ const lines = [
     proof.fixtures +
     " exact replay fixtures include 72-hour restores, three charters and 31,536,000 seconds of production.",
   "- Seven altered ledgers failed semantic verification after rehashing.",
-  "- Offline browser checks passed on Chromium " + browser.browser + ".",
+  "- Offline game, isolated playtest, save transfers and audio checks passed on " +
+    browserList +
+    ".",
+  "- All 37 browser checkpoints matched the independent model across a 72-hour reload and furnace restart.",
+  "- Ore-Hours-Playtest.html runs separately from saved games. Its optional anonymous report stays local.",
   "",
   "## Open gates",
   "",
-  "The flagship source and history floors remain open. Blinded human playtesting, physical controller testing and listening review remain unverified. The browser run covers Chromium.",
+  "The flagship source and history floors remain open. Blinded human playtesting, physical controller testing and listening review remain unverified. The automated playtest checks the report workflow.",
   "",
   "To reproduce, check out the tag with Node 24.21.0 and run `npm ci`, `npm test`, `npm run acceptance` and `npm run verify`.",
 ];
 writeFileSync(join(output, notes), lines.join("\n") + "\n");
-const assets = [html, archive, notes];
+const assets = [html, trial, archive, notes];
 for (const f of assets)
   assert.ok(statSync(join(output, f)).size < 32 * 1024 * 1024);
 writeFileSync(

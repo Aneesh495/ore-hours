@@ -30,6 +30,8 @@ export function bottleneck(s) {
 }
 export function projection(s, seconds = 60) {
   const copy = structuredClone(s);
+  // Compare the next production minute even when the player is paused.
+  copy.paused = false;
   advance(copy, Math.min(seconds, YEAR - copy.time));
   return {
     bars: copy.shipped - s.shipped,
@@ -55,6 +57,7 @@ export function upgrades(s, seconds = 60) {
       key: k,
       cost,
       gain,
+      netChange: after.net - base.net - cost,
       bars: after.bars - base.bars,
       limit: after.limit,
     });

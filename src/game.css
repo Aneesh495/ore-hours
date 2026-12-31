@@ -275,8 +275,35 @@ progress::-moz-progress-bar {
 #meters .hot progress::-moz-progress-bar {
   background: #ff8059;
 }
-#forecast {
+#planning {
   margin-top: 14px;
+}
+#comparison summary {
+  cursor: pointer;
+  color: var(--gold);
+  margin-top: 10px;
+}
+#comparison p {
+  color: var(--muted);
+  font-size: 14px;
+}
+.estimate {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px;
+  align-items: center;
+  padding: 10px 0;
+  border-top: 1px solid var(--edge);
+}
+.estimate progress,
+.estimate small {
+  grid-column: 1 / -1;
+}
+.estimate:first-of-type progress::-webkit-progress-value {
+  background: var(--gold);
+}
+.estimate:first-of-type progress::-moz-progress-bar {
+  background: var(--gold);
 }
 #forecast strong {
   color: var(--blue);

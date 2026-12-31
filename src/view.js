@@ -388,6 +388,9 @@ function pipeline(s, c) {
       "</div>",
   );
 }
+function change(n) {
+  return (n < 0n ? "−" : n > 0n ? "+" : "") + dollars(n < 0n ? -n : n);
+}
 function forecast(s) {
   const { base, options } = upgrades(s);
   const choice = options[0];
@@ -404,14 +407,54 @@ function forecast(s) {
         : "Open the feed to resume production.";
   draw(
     "forecast",
-    "<div><b>Next minute</b><small>" +
+    "<div><b>" +
+      (s.paused ? "After resuming" : "Next minute") +
+      "</b><small>" +
       base.bars +
       " ingots · " +
-      dollars(base.net) +
+      change(base.net) +
       " net</small></div><div><strong>Upgrade forecast</strong><small>" +
       hint +
       "</small></div>",
   );
+  el("comparison").hidden = !options.length;
+  if (options.length) {
+    const peak = Math.max(
+      1,
+      base.bars,
+      ...options.map((o) => o.bars + base.bars),
+    );
+    const items = options
+      .map((o) => {
+        const total = base.bars + o.bars;
+        return (
+          '<div class="estimate"><b>' +
+          equipment[o.key].name +
+          "</b><span>" +
+          total +
+          " ingots</span>" +
+          bar(equipment[o.key].name + " shipments", total, peak) +
+          "<small>" +
+          change(o.netChange) +
+          " after cost · " +
+          o.limit +
+          "</small></div>"
+        );
+      })
+      .join("");
+    draw(
+      "options-list",
+      "<p>Projected shipments in 60 seconds. The cash change compares buying now with keeping your current line.</p>" +
+        '<div class="estimate"><b>Current line</b><span>' +
+        base.bars +
+        " ingots</span>" +
+        bar("Current shipments", base.bars, peak) +
+        "<small>" +
+        base.limit +
+        "</small></div>" +
+        items,
+    );
+  }
 }
 export function render(s, message) {
   const c = capacity(s);

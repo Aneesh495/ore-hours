@@ -112,6 +112,7 @@ try {
     () => document.querySelector("#rate").textContent !== "0 ingots shipped",
   );
   await click("pause");
+  assert.match(await text("forecast"), /After resuming/);
   await click("feed");
   const closed = await state();
   assert.equal(closed.open, false);
@@ -137,13 +138,11 @@ try {
       ),
     ).hash,
   );
-  await page
-    .locator("#upload")
-    .setInputFiles({
-      name: "duplicate.json",
-      mimeType: "application/json",
-      buffer: save,
-    });
+  await page.locator("#upload").setInputFiles({
+    name: "duplicate.json",
+    mimeType: "application/json",
+    buffer: save,
+  });
   await page.waitForFunction(() =>
     document.querySelector("#notice").textContent.includes("Already loaded"),
   );
@@ -210,6 +209,9 @@ try {
     buffer: Buffer.from(encodeSave(late, Date.now())),
   });
   await page.waitForFunction(() => !document.querySelector("dialog").open);
+  await page.locator("#comparison summary").click();
+  assert.ok((await page.locator("#options-list progress").count()) > 1);
+  await page.locator("#comparison summary").click();
   await page.locator("[data-page=journal]").click();
   await page.locator("[data-act=prestige][data-arg=hands]").click();
   assert.equal((await state()).prestige, 1);
@@ -261,6 +263,7 @@ try {
       "import",
       "duplicate import",
       "save lineage",
+      "paused forecast",
       "motion",
       "operations",
       "journal",

@@ -39,6 +39,7 @@ export function verifyBrowsers() {
       "D-pad navigation",
       "duplicate import",
       "save lineage",
+      "paused forecast",
       "charter",
       "manual dispatch",
       "reload",

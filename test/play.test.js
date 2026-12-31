@@ -38,9 +38,15 @@ test("forecasts leave the mine intact and reproduce the forecast income", () => 
   assert.deepEqual(s, initial);
   assert.ok(plan.options.length);
   const option = plan.options[0];
+  act(s, "pause");
+  assert.deepEqual(upgrades(s), plan);
+  assert.equal(s.paused, true);
+  assert.equal(s.time, initial.time);
+  act(s, "pause");
   act(s, "buy", option.key);
   const after = projection(s);
   assert.equal(after.net + option.cost, plan.base.net + option.gain);
+  assert.equal(after.net - option.cost - plan.base.net, option.netChange);
   act(s, "feed");
   assert.equal(bottleneck(s), "Closed feed");
   assert.equal(projection(s).bars, 0);

@@ -188,6 +188,7 @@ export function act(s, kind, arg) {
   }
   milestones(s);
   s.history.push([s.time, kind, arg ?? null]);
+  if (s.history.length > 512) s.history.splice(0, s.history.length - 512);
 }
 
 function transport(s, c) {
@@ -331,5 +332,6 @@ export function advance(s, seconds) {
     stats.ticks++;
     if (previous) stats.skipped += span(s, c, previous, end - s.time);
   }
+  if (s.history.length > 512) s.history.splice(0, s.history.length - 512);
   return stats;
 }

@@ -105,13 +105,24 @@ export function dollars(cents) {
 }
 export function encode(value) {
   return JSON.stringify(value, (_, v) =>
-    typeof v === "bigint" ? v.toString() + "c" : v,
+    typeof v === "bigint" ? { $cents: v.toString() } : v,
   );
 }
 export function decode(value) {
-  return JSON.parse(value, (_, v) =>
-    typeof v === "string" && /^(0|[1-9][0-9]{0,48})c$/.test(v)
-      ? BigInt(v.slice(0, -1))
-      : v,
-  );
+  return JSON.parse(value, (_, v) => {
+    if (
+      v &&
+      typeof v === "object" &&
+      Object.keys(v).length === 1 &&
+      Object.hasOwn(v, "$cents")
+    ) {
+      requireRule(
+        typeof v.$cents === "string" && /^(0|[1-9][0-9]{0,48})$/.test(v.$cents),
+        "MONEY",
+        "Invalid cents.",
+      );
+      return BigInt(v.$cents);
+    }
+    return v;
+  });
 }

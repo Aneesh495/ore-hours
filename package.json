@@ -1,0 +1,23 @@
+{
+  "name": "ore-hours",
+  "version": "0.1.0-preview.1",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": "24.21.0"
+  },
+  "scripts": {
+    "bootstrap": "npm ci --no-audit --no-fund",
+    "build": "node tools/build.js",
+    "demo": "node tools/cli.js demo",
+    "test": "node --test test/*.test.js",
+    "acceptance": "node tools/acceptance.js",
+    "verify": "node tools/verify.js",
+    "release": "node tools/release.js",
+    "browser": "node tools/browser.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.27.4",
+    "playwright-core": "1.61.1"
+  }
+}

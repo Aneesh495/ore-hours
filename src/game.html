@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Ore Hours</title>
+    <style>
+      /* CSS */
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><span aria-hidden="true">⛏</span> ORE HOURS</div>
+      <div id="cash"></div>
+      <div class="tools">
+        <button id="pause" data-act="pause">Pause</button>
+        <button id="speed" data-act="speed">1×</button>
+        <button id="sound" aria-pressed="false">Sound off</button>
+      </div>
+    </header>
+    <main>
+      <section class="left">
+        <div class="scene">
+          <img
+            src="assets/copper.webp"
+            alt="A red-scarved miner beside a brass drill cutting into a copper seam"
+          />
+          <div class="location">
+            <b id="place">Copper Hollow</b><small id="depth">18 m below</small>
+          </div>
+          <div id="popup" aria-hidden="true"></div>
+        </div>
+        <div class="controls">
+          <button id="crank" data-act="crank">
+            ⛏ Crank drill <kbd>Space</kbd>
+          </button>
+          <button id="sell" data-act="sell">Sell ore</button>
+        </div>
+        <div id="status" role="status"></div>
+        <section class="panel">
+          <h2>Production line</h2>
+          <div id="line"></div>
+          <div class="tools">
+            <button id="feed" data-act="feed"></button
+            ><button id="ship" data-act="ship"></button>
+          </div>
+        </section>
+      </section>
+      <aside class="panel">
+        <h2>Workshop</h2>
+        <div id="shop"></div>
+      </aside>
+    </main>
+    <audio id="music" loop preload="none" src="assets/shift.mp3"></audio>
+    <audio id="effect" preload="none" src="assets/crank.mp3"></audio>
+    <script>
+      /* GAME */
+    </script>
+  </body>
+</html>

@@ -1,0 +1,83 @@
+name: Release a verified preview
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Exact preview tag
+        required: true
+        type: string
+      revision:
+        description: Full commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          fetch-depth: 0
+      - name: Check tag, version and dispatched revision
+        env:
+          TAG: ${{ inputs.tag }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          set -euo pipefail
+          test "$TAG" = "v$(node -p 'require("./package.json").version')"
+          test "$REVISION" = "$GITHUB_SHA"
+          test "$(git rev-parse "refs/tags/$TAG^{commit}")" = "$REVISION"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: .nvmrc
+      - run: npm ci --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - run: npm run acceptance
+      - run: npm run verify
+      - run: npm run browser
+        env:
+          SHOTS: evidence
+      - run: npm run release
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: preview
+          path: dist/release
+          retention-days: 3
+  publish:
+    runs-on: ubuntu-24.04
+    needs: package
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0
+        with:
+          name: preview
+      - name: Publish checked files and verify GitHub digests
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ inputs.tag }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sha256sum --check SHA256SUMS
+          gh release create "$TAG" --verify-tag --draft --prerelease --title "Ore Hours $TAG" --notes-file RELEASE.md Ore-Hours.html ore-hours-evidence.zip SHA256SUMS RELEASE.md
+          gh release edit "$TAG" --draft=false --prerelease
+          gh api "repos/$GH_REPO/releases/tags/$TAG" > published.json
+          node --input-type=module <<'NODE'
+          import {readFileSync} from "node:fs"
+          import {createHash} from "node:crypto"
+          import assert from "node:assert/strict"
+          const result=JSON.parse(readFileSync("published.json"))
+          assert.ok(!result.draft && result.prerelease)
+          assert.equal(result.assets.length,4)
+          for(const asset of result.assets){
+            const expected=createHash("sha256").update(readFileSync(asset.name)).digest("hex")
+            assert.equal(asset.digest,"sha256:"+expected)
+            console.log(asset.name,asset.digest)
+          }
+          console.log(result.html_url)
+          NODE

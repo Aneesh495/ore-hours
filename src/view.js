@@ -348,7 +348,16 @@ function pipeline(s, c) {
       )
       .join(""),
   );
-  text("market", dollars(BigInt(market(s).price)) + " / ingot");
+  text(
+    "market",
+    dollars(BigInt(market(s).price)) +
+      " / ingot" +
+      (s.spot >= 180 ? " · glut" : ""),
+  );
+  el("market").title =
+    "After 180 spot sales this window, the price drops by 80¢. Next quote in " +
+    (120 - (s.time % 120)) +
+    "s.";
   text("feed", s.open ? "Close feed" : "Open feed");
   el("feed").disabled = s.config.sealed;
   text("ship", s.auto ? "Auto ship on" : "Auto ship off");

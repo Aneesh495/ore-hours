@@ -16,6 +16,7 @@ const money = ["income", "spent", "cash"];
 function signature(s) {
   return [
     s.time % 7200,
+    s.spot,
     s.raw,
     s.sorted,
     s.feed,
@@ -86,6 +87,7 @@ export function idle(s, left) {
     !s.diesel;
   if (!dry && !empty && !full) return 0;
   if (!dry && s.diesel && !empty) return 0;
+  if ((s.time % 120) + left >= 120) s.spot = 0;
   s.time += left;
   return left;
 }
@@ -128,7 +130,9 @@ export function span(s, c, previous, left) {
   const heatLimit = rate > 0 ? Math.floor((99 - s.heat) / rate) : left;
   const wearRate = c.wear * (drill + melt);
   const wearLimit = wearRate ? Math.floor((359 - s.wear) / wearRate) : left;
+  const demandLimit = s.spot >= 180 ? left : Math.ceil((180 - s.spot) / melt);
   const n = Math.min(
+    demandLimit,
     left,
     120 - (s.time % 120),
     1770 - (s.time % 1800),
@@ -151,6 +155,7 @@ export function span(s, c, previous, left) {
   s.melted += count;
   s.bars += bars;
   s.shipped += bars;
+  s.spot = s.time % 120 ? s.spot + bars : 0;
   s.waste += slag;
   s.rich += rich;
   const earned = BigInt(

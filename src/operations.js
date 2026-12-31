@@ -88,7 +88,10 @@ export function market(s) {
   const phase = Math.floor(s.time / 120) % 4;
   return {
     season: ["Thaw", "Dry season", "Monsoon", "Frost"][season],
-    price: [500, 430, 620, 550][phase] + (s.program === "credit" ? 50 : 0),
+    price:
+      [500, 430, 620, 550][phase] +
+      (s.program === "credit" ? 50 : 0) -
+      (s.spot >= 180 ? 80 : 0),
     heat: [0, 1, 0, -1][season],
     outage: s.time % 1800 >= 1770,
   };
@@ -249,6 +252,7 @@ export function ship(s, quote) {
   }
   if (s.auto && (!s.broker || quote >= 600)) {
     amount += s.stock;
+    s.spot += s.stock;
     s.shipped += s.stock;
     earn(s, BigInt(quote) * BigInt(s.stock));
     s.stock = 0;

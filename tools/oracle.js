@@ -50,6 +50,7 @@ export function origin(config) {
     transit: Array(config.delay).fill(0),
     feed: 0,
     stock: 0,
+    spot: 0,
     heat: 0,
     wear: 0,
     mined: 0,
@@ -116,7 +117,8 @@ function unlock(s) {
 function quote(s) {
   return (
     [500, 430, 620, 550][Math.trunc(s.time / 120) % 4] +
-    (s.program === "credit" ? 50 : 0)
+    (s.program === "credit" ? 50 : 0) -
+    (s.spot >= 180 ? 80 : 0)
   );
 }
 function capacity(s) {
@@ -208,6 +210,7 @@ function operate(s, kind, arg) {
     case "dispatch":
       check(s.stock, "empty stock");
       change(s, s.stock * quote(s));
+      s.spot += s.stock;
       s.shipped += s.stock;
       s.stock = 0;
       break;
@@ -367,6 +370,7 @@ function dispatch(s, price) {
     }
   }
   if (s.auto && (!s.broker || price >= 600)) {
+    s.spot += s.stock;
     count += s.stock;
     change(s, s.stock * price);
     s.stock = 0;
@@ -478,6 +482,7 @@ function second(s) {
     s.overheat = 12;
   }
   dispatch(s, price);
+  if (s.time % 120 === 0) s.spot = 0;
   unlock(s);
 }
 export function reference(s, kind, arg) {

@@ -45,6 +45,7 @@ export function mine(
     transit: Array(rules.delay).fill(0),
     feed: 0,
     stock: 0,
+    spot: 0,
     heat: 0,
     wear: 0,
     mined: 0,
@@ -157,6 +158,7 @@ export function act(s, kind, arg) {
     case "dispatch":
       requireRule(s.stock > 0, "EMPTY", "No ingots ready.");
       earn(s, BigInt(market(s).price) * BigInt(s.stock));
+      s.spot += s.stock;
       s.shipped += s.stock;
       s.stock = 0;
       break;
@@ -269,6 +271,7 @@ function tick(s, c, weather) {
     s.heat = 80;
   }
   const shipped = ship(s, weather.price);
+  if (s.time % 120 === 0) s.spot = 0;
   s.last = [drill, screen, haul, melt, shipped];
   milestones(s);
 }

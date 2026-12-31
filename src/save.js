@@ -50,6 +50,8 @@ export function validate(s) {
       s.heat < 100 &&
       s.wear < 360 &&
       s.fuel <= 3600 &&
+      s.spot <= 5000 &&
+      s.spot <= s.shipped &&
       s.service <= 8 &&
       s.overheat <= 12 &&
       s.grade < 4 &&

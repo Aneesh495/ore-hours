@@ -2,13 +2,13 @@
 
 A mining incremental game about the machine you overlooked. The drill can fill the bins faster than the rail can empty them. A new furnace can leave the motor short of power. The game shows what each upgrade would earn over the next minute.
 
-[Download the offline game](https://github.com/Aneesh495/ore-hours/releases/download/v0.1.0-preview.1/Ore-Hours.html) · [Release and evidence](https://github.com/Aneesh495/ore-hours/releases/tag/v0.1.0-preview.1)
+[Download the offline game](https://github.com/Aneesh495/ore-hours/releases/download/v0.1.0-preview.2/Ore-Hours.html) · [Release and evidence](https://github.com/Aneesh495/ore-hours/releases/tag/v0.1.0-preview.2) · [Playtest build](https://github.com/Aneesh495/ore-hours/releases/download/v0.1.0-preview.2/Ore-Hours-Playtest.html)
 
 ![Copper Hollow with a hand-cranked drill, ore cart and furnace](assets/copper.webp)
 
 ## Play
 
-Open the downloaded HTML file in Chromium or Chrome. Press Space six times, sell the ore for $12 and buy a motor. The screen, railway and furnace run automatically once the motor is installed. Use P to pause and S to sell raw ore. Switch on sound in the header.
+Open the downloaded HTML file in Chrome, Firefox or a WebKit browser. Press Space six times, sell the ore for $12 and buy a motor. The screen, railway and furnace run automatically once the motor is installed. Use P to pause and S to sell raw ore. Switch on sound in the header.
 
 Take contracts in Operations. Try closing the feed to see how the queue fills. Rebuild the line, reopen the feed and compare the forecast. Choose a charter after ringing the Deep Bell. Save & settings includes export, import, reduced motion and a challenge editor.
 
@@ -33,17 +33,18 @@ npm run build
 npm test
 npm run demo
 npm run acceptance
+node node_modules/playwright-core/cli.js install firefox webkit
+npm run browser:all
 npm run verify
-SHOTS=evidence npm run browser
 ```
 
-The browser check uses Chrome or Chromium. Set `CHROME` to the executable if automatic discovery fails. The [operator runbook](docs/runbook.md) covers checkpoints, release verification and troubleshooting.
+The browser suite uses Chrome or Chromium and the pinned Playwright Firefox and WebKit builds. Set `CHROME` to the executable if automatic discovery fails. The [operator runbook](docs/runbook.md) covers checkpoints, release verification and troubleshooting.
 
 ## A blocked furnace
 
 The [operator demo](docs/walkthroughs/closed-feed.md) shuts the feed, restores the mine after 72 hours and switches to a clean room. The full line holds 73 units at restart. Within the next minute the furnace consumes 131 more units and ships 118 more bars. The limiting stage changes from the closed feed to the drill and rail.
 
-The event engine can skip a blocked tail, batch a steady flow and apply repeated seasonal cycles. A separate implementation transfers one unit at a time. It checks the original command stream against the inventory, income and stage timeline. [Data contracts](docs/contracts.md) · [Architecture decisions](docs/decisions.md) · [Diagrams](docs/diagrams.md)
+The browser suite also executes the operator sequence through the actual game controls. It captures 37 saved checkpoints and independently replays them. The event engine can skip a blocked tail, batch a steady flow and apply repeated seasonal cycles. A separate implementation transfers one unit at a time. It checks the original command stream against the inventory, income and stage timeline. [Data contracts](docs/contracts.md) · [Architecture decisions](docs/decisions.md) · [Diagrams](docs/diagrams.md)
 
 ## Results
 
@@ -57,6 +58,6 @@ The preview compares 100,000 intervals spanning 1,648,616 simulated seconds. All
 
 The policies share starting resources and paired workloads. They differ in staff, research and investment. The fastest script leaves less cash than drift. The [methods](docs/methods.md) include upgrade omissions, stall measurement, limitations and the first failed oracle comparison.
 
-This is a preview. Blinded human playtesting, hardware controller checks, listening review and the flagship source and history requirements remain open.
+The isolated playtest build records optional feedback locally. The [playtest guide](docs/playtest.md) covers the session and anonymous report. Blinded human playtesting, hardware controller checks, listening review and the flagship source and history requirements remain open.
 
 [First shift](docs/walkthroughs/first-shift.md) · [Deep Bell](docs/walkthroughs/deep-bell.md) · [Custom challenges](docs/walkthroughs/challenges.md) · [Art and audio](docs/assets.md)

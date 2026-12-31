@@ -22,26 +22,27 @@ If both slots are damaged, keep the exported backup and open a fresh profile. Th
 
 ## Reproduction
 
-Use a clean checkout. Keep previous evidence in a separate directory by setting `EVIDENCE` for both commands. A fresh directory avoids stale files.
+Use a clean checkout. Keep previous evidence in a separate directory by setting `EVIDENCE` for the campaign, browser suite and verifier. A fresh directory avoids stale files.
 
 ```sh
+node node_modules/playwright-core/cli.js install firefox webkit
 npm run acceptance
+npm run browser:all
 npm run verify
-SHOTS=evidence npm run browser
 ```
 
 The verification command replays captured results against the source revision in the manifest. A changed source file or missing case fails verification. A failed run should be retained separately before retrying. `node tools/cli.js replay FILE` checks one trace. The CLI emits a typed error with a nonzero status on invalid input.
 
 ## Preview packaging
 
-The release workflow accepts the version tag and its exact commit. It performs a clean install and runs acceptance, verification and the offline browser check. The packaging command requires a matching preview tag, browser report and verification result. The publish job checks the manifest, stages a draft, publishes a prerelease and checks the hosted digests. No stable publishing path is enabled.
+The release workflow accepts the version tag and its exact commit. It performs a clean install and runs acceptance, verification and the offline browser check. The packaging command requires a matching preview tag, three browser reports, 37 checkpoints, two HTML digests and a verification result. The publish job checks the manifest, stages a draft, publishes a prerelease and checks the hosted digests. No stable publishing path is enabled.
 
 ```sh
 gh workflow run release.yml --ref "$TAG" -f tag="$TAG" -f revision="$(git rev-parse HEAD)"
-gh release download "$TAG" --pattern SHA256SUMS --pattern Ore-Hours.html --pattern RELEASE.md --pattern ore-hours-evidence.zip
+gh release download "$TAG" --pattern SHA256SUMS --pattern Ore-Hours.html --pattern Ore-Hours-Playtest.html --pattern RELEASE.md --pattern ore-hours-evidence.zip
 shasum -a 256 -c SHA256SUMS
 ```
 
-Download into an empty directory. Recheck the HTML file with `node tools/browser.js /absolute/path/to/Ore-Hours.html`. Unpack the evidence in an empty directory and set `EVIDENCE` to that path for `npm run verify` from the tagged checkout. The package contains only original art, original audio, synthetic play traces and automated captures.
+Download into an empty directory. Keep the two HTML files together and recheck them with `node tools/browser.js /absolute/path/to/Ore-Hours.html`. Unpack the evidence in an empty directory and set `EVIDENCE` to that path for `npm run verify` from the tagged checkout. The package contains only original art, original audio, synthetic play traces and automated captures.
 
 [Release workflow](../.github/workflows/release.yml) · [Recovery tests](../test/save.test.js) · [Provenance](../tools/provenance.js)

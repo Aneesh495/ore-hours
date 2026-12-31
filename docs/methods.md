@@ -22,6 +22,10 @@ The campaign stores timings from a monotonic clock, process peak resident memory
 
 The run is bounded by a 4,096-entry recurrence table, 512 history rows, 256 KiB saves, 32 MiB individual evidence files and a one-year simulation. Fresh install and packaging run on a time-limited GitHub runner. The local operator can cancel a campaign and repeat in a fresh directory. A partial output cannot satisfy the manifest.
 
-The current preview has no blinded human sample. A simulated controller and a playback clock check do not establish physical controller compatibility or listening quality. Chromium is the browser tested. Source and history floors remain open.
+The browser suite covers Chromium, Firefox and WebKit with network access blocked. WebKit's offline switch also blocks local files, so its test blocks HTTP and HTTPS routes explicitly. Each browser exercises the save and import flow, duplicate rejection, gamepad navigation, forecast comparison, both audio elements and an anonymous study report. The automated study output measures the report path only.
+
+Chromium records 37 checkpoints from the live UI with a controlled wall clock. The verifier checks every action, wall timestamp, revision, displayed limit and full saved state against a separate unit simulation. Browser manifests cover the screenshots, reports and trace. The two HTML files are checked against the same build hashes at packaging.
+
+The audio checks decode the embedded MP3 assets and measure duration, peak, RMS, clipping, near silence and the difference across the music loop boundary. The current preview has no blinded human sample. Physical controller compatibility and listening quality remain unverified. Source and history floors remain open.
 
 [Workload](../tools/differential.js) · [Lab](../tools/balance.js) · [Fixtures](../tools/campaign.js) · [Checks](../tools/verify.js)

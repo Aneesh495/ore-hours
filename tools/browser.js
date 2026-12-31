@@ -1,4 +1,4 @@
-import { chromium } from "playwright-core";
+import { chromium, firefox, webkit } from "playwright-core";
 import { pathToFileURL } from "node:url";
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -12,16 +12,25 @@ const executablePath =
     "/usr/bin/google-chrome",
     "/usr/bin/chromium",
   ].find(existsSync);
-const browser = await chromium.launch({ executablePath, headless: true });
+const name = process.env.BROWSER || "chromium";
+const engine = { chromium, firefox, webkit }[name];
+assert.ok(engine, "Choose chromium, firefox or webkit.");
+const browser = await engine.launch({
+  executablePath: name === "chromium" ? executablePath : undefined,
+  headless: true,
+});
 const errors = [];
 const shots = process.env.SHOTS || "dist";
+const prefix = name === "chromium" ? "" : name + "-";
 mkdirSync(shots, { recursive: true });
 try {
   const context = await browser.newContext({
     viewport: { width: 1366, height: 900 },
-    offline: true,
+    // WebKit's offline switch also blocks local file navigation.
+    offline: name !== "webkit",
     acceptDownloads: true,
   });
+  await context.route(/^https?:/, (route) => route.abort());
   const page = await context.newPage();
   await page.addInitScript(() => {
     window.padButtons = Array.from({ length: 10 }, () => ({ pressed: false }));
@@ -29,7 +38,7 @@ try {
       value: () => [{ buttons: window.padButtons }],
     });
   });
-  page.setDefaultTimeout(5000);
+  page.setDefaultTimeout(10000);
   page.on("pageerror", (error) => errors.push(error.message));
   page.on("request", (req) => {
     if (req.url().startsWith("http")) errors.push(req.url());
@@ -46,7 +55,10 @@ try {
   await page.goto(pathToFileURL(path).href);
   await page.locator("#buy-drill").waitFor();
   assert.equal(await text("cash"), "$0.00");
-  await page.screenshot({ path: shots + "/first.png", fullPage: true });
+  await page.screenshot({
+    path: shots + "/" + prefix + "first.png",
+    fullPage: true,
+  });
   assert.equal(await text("dispatch"), "Ship now");
   await click("sound");
   await page.waitForFunction(
@@ -115,10 +127,16 @@ try {
   await click("feed");
   await click("pause");
   await page.locator("[data-page=office]").click();
-  await page.screenshot({ path: shots + "/operations.png", fullPage: true });
+  await page.screenshot({
+    path: shots + "/" + prefix + "operations.png",
+    fullPage: true,
+  });
   await page.locator("[data-page=journal]").click();
   await page.setViewportSize({ width: 390, height: 844 });
-  await page.screenshot({ path: shots + "/mobile.png", fullPage: true });
+  await page.screenshot({
+    path: shots + "/" + prefix + "mobile.png",
+    fullPage: true,
+  });
   assert.ok(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -128,13 +146,11 @@ try {
   const late = play("heat").s;
   late.paused = true;
   await click("settings");
-  await page
-    .locator("#upload")
-    .setInputFiles({
-      name: "late.json",
-      mimeType: "application/json",
-      buffer: Buffer.from(encodeSave(late, Date.now())),
-    });
+  await page.locator("#upload").setInputFiles({
+    name: "late.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(encodeSave(late, Date.now())),
+  });
   await page.waitForFunction(() => !document.querySelector("dialog").open);
   await page.locator("[data-page=journal]").click();
   await page.locator("[data-act=prestige][data-arg=hands]").click();
@@ -152,6 +168,8 @@ try {
   assert.ok((await state()).shipped > 0);
   assert.deepEqual(errors, []);
   const result = {
+    engine: name,
+    network: name === "webkit" ? "blocked HTTP(S) routes" : "offline context",
     browser: browser.version(),
     offline: true,
     actions: [
@@ -177,7 +195,10 @@ try {
     ],
     errors,
   };
-  writeFileSync(shots + "/browser.json", JSON.stringify(result, null, 2));
+  writeFileSync(
+    shots + "/" + prefix + "browser.json",
+    JSON.stringify(result, null, 2),
+  );
   console.log(result);
 } finally {
   await browser.close();

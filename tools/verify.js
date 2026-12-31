@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, existsSync } from "node:fs";
+import { verifyTrace } from "./browser-proof.js";
 import { join } from "node:path";
 import { get, root, source, manifest, digest, put } from "./provenance.js";
 import { encode } from "../src/rules.js";
@@ -81,6 +82,9 @@ function verify() {
   const records = get("fixtures.json");
   assert.deepEqual(records, fixtures());
   const rows = Object.values(records);
+  const browserCheckpoints = existsSync(join(root, "browser-trace.json"))
+    ? verifyTrace(get("browser-trace.json"), records.demo)
+    : 0;
   for (const record of rows) verifyLedger(record);
   assert.deepEqual(get("recovery.json"), recovery());
   const rejections = controls(records.demo);
@@ -91,6 +95,7 @@ function verify() {
     intervalCount: intervals.total.intervals,
     simulations: lab.rows.length,
     fixtures: rows.length,
+    browserCheckpoints,
     yearSeconds: records.year.final.time,
     negativeControls: rejections,
   };

@@ -6,6 +6,10 @@ import { parse, save as encodeSave } from "../src/save.js";
 import { play } from "./strategy.js";
 import { measureAudio } from "./audio-check.js";
 import { checkStudy } from "./playtest-check.js";
+import { browserTrace } from "./browser-trace.js";
+import { verifyTrace } from "./browser-proof.js";
+import { demo } from "./ledger.js";
+import { encode } from "../src/rules.js";
 const path = process.argv[2] || "dist/Ore-Hours.html";
 const executablePath =
   process.env.CHROME ||
@@ -194,7 +198,16 @@ try {
     await page.evaluate(() => localStorage.getItem("ore-hours.head")),
     before,
   );
+  let checkpoints = 0;
+  if (name === "chromium") {
+    const fresh = await browser.newContext({ offline: true });
+    const trace = await browserTrace(fresh, path);
+    checkpoints = verifyTrace(trace, demo());
+    writeFileSync(shots + "/browser-trace.json", encode(trace));
+    await fresh.close();
+  }
   const result = {
+    checkpoints,
     study,
     engine: name,
     network: name === "webkit" ? "blocked HTTP(S) routes" : "offline context",

@@ -410,7 +410,8 @@ function units(s, c) {
       }
     }
   }
-  while (s.open && s.feed && s.stock < c.max && watts && flow[3] < c.melt) {
+  const free = c.max - s.stock;
+  while (s.open && s.feed && flow[3] < free && watts && flow[3] < c.melt) {
     watts--;
     s.feed--;
     s.melted++;

@@ -95,6 +95,8 @@ export function play(
   let first = null;
   let blocked = 0;
   let last = 0;
+  let longest = 0;
+  let idle = 0;
   while (s.time < horizon && s.finished === null) {
     if (s.stage >= 1 && !s.order && s.contracts < 3) step("order", "smith");
     if (s.stage >= 1 && s.layout === "bench" && s.cash >= 4000n)
@@ -127,9 +129,13 @@ export function play(
     advance(s, duration);
     if (s.stage >= 1 && first === null)
       first = s.history.find((r) => r[1] === "stage")?.[0];
-    if (s.shipped === last) blocked += duration;
+    if (s.shipped === last) {
+      blocked += duration;
+      idle += duration;
+      longest = Math.max(longest, idle);
+    } else idle = 0;
     last = s.shipped;
   }
   audit(s);
-  return { s, log, counts, first, blocked, limit: bottleneck(s) };
+  return { s, log, counts, first, blocked, longest, limit: bottleneck(s) };
 }

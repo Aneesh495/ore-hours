@@ -6,9 +6,21 @@ const routes = Object.keys(policies);
 const variants = [standard, ...scenarios];
 const horizon = 3600;
 function run(route, seed, skip = "") {
-  const config = variants[seed % 4];
+  const base = variants[seed % 4];
+  // Use the four published presets for seeds 0..79. The remaining
+  // cohorts vary geology and timing while keeping each matchup paired.
+  const cohort = Math.floor(seed / 80);
+  const config = cohort
+    ? {
+        ...base,
+        bins: base.bins + cohort * 2,
+        delay: Math.max(1, base.delay + (cohort % 3) - 1),
+        cooling: base.cooling + (cohort % 2),
+        power: base.power + (cohort % 3),
+      }
+    : base;
   const cadence = 5 + (Math.floor(seed / 4) % 20);
-  const { s, first, blocked, counts } = play(route, config, {
+  const { s, first, blocked, counts, longest } = play(route, config, {
     seed,
     cadence,
     horizon,
@@ -17,13 +29,14 @@ function run(route, seed, skip = "") {
   return {
     route,
     seed,
-    config: config.name,
+    config,
     cadence,
     first,
     finished: s.finished,
     challenge: s.result,
     shipped: s.shipped,
     blocked,
+    longest,
     cash: s.cash,
     spent: s.spent,
     counts,
@@ -48,7 +61,13 @@ export function statistics(rows) {
     sd: Math.round(Math.sqrt(variance) * 100) / 100,
     challengeWins: rows.filter((r) => r.challenge !== null && r.challenge >= 0)
       .length,
-    worstIdle: Math.max(...rows.map((r) => r.blocked)),
+    maxIdleTotal: Math.max(...rows.map((r) => r.blocked)),
+    longestIdle: Math.max(...rows.map((r) => r.longest)),
+    medianCash: rows
+      .map((r) => r.cash)
+      .sort((a, b) => (a < b ? -1 : a > b ? 1 : 0))[
+      Math.floor(rows.length / 2)
+    ],
   };
 }
 export function balance() {

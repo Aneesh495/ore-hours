@@ -1,0 +1,14 @@
+digraph capacity {
+  graph [bgcolor="#141c26", pad="0.25", rankdir=TB, ranksep=0.5, nodesep=0.3, labelloc=t, label="What limits throughput", fontcolor="#ffcd82", fontsize=20, fontname="Helvetica Bold"]
+  node [shape=box, style="filled,rounded", fillcolor="#233544", color="#5ebbb7", fontcolor="#ffefd6", fontname="Helvetica", margin="0.16,0.10"]
+  edge [color="#7cccc9", fontcolor="#d4e0e8", fontname="Helvetica", fontsize=11, arrowsize=0.75]
+  "Crew and layout" -> "Drill and sorter"
+  "Power and fuel" -> "Drill and sorter"
+  "Power and fuel" -> "Furnace"
+  "Travel delay" -> "Rail cars"
+  "Rail cars" -> "Furnace"
+  "Stock space" -> "Furnace"
+  "Furnace" -> "Heat and wear"
+  "Heat and wear" -> "Downtime"
+  "Downtime" -> "Drill and sorter"
+}

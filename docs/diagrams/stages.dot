@@ -1,0 +1,12 @@
+digraph stages {
+  graph [bgcolor="#141c26", pad="0.25", rankdir=TB, ranksep=0.5, nodesep=0.3, labelloc=t, label="Progression", fontcolor="#ffcd82", fontsize=20, fontname="Helvetica Bold"]
+  node [shape=box, style="filled,rounded", fillcolor="#233544", color="#5ebbb7", fontcolor="#ffefd6", fontname="Helvetica", margin="0.16,0.10"]
+  edge [color="#7cccc9", fontcolor="#d4e0e8", fontname="Helvetica", fontsize=11, arrowsize=0.75]
+  "Copper Hollow" -> "Slate Crossing" [label="30 sold or shipped"]
+  "Slate Crossing" -> "Ember Fault" [label="60 bars"]
+  "Ember Fault" -> "Salt Vault" [label="3 contracts"]
+  "Salt Vault" -> "Glass Reef" [label="2 returns"]
+  "Glass Reef" -> "Deep Bell" [label="1,500 bars"]
+  "Deep Bell" -> "Charter" [label="5,000 bars"]
+  "Charter" -> "Copper Hollow" [label="reset"]
+}

@@ -1,0 +1,12 @@
+digraph forecast {
+  graph [bgcolor="#141c26", pad="0.25", rankdir=TB, ranksep=0.5, nodesep=0.3, labelloc=t, label="Upgrade comparison", fontcolor="#ffcd82", fontsize=20, fontname="Helvetica Bold"]
+  node [shape=box, style="filled,rounded", fillcolor="#233544", color="#5ebbb7", fontcolor="#ffefd6", fontname="Helvetica", margin="0.16,0.10"]
+  edge [color="#7cccc9", fontcolor="#d4e0e8", fontname="Helvetica", fontsize=11, arrowsize=0.75]
+  "Current state" -> "Baseline clone"
+  "Current state" -> "Affordable candidates"
+  "Affordable candidates" -> "Buy on clone"
+  "Baseline clone" -> "60-second projection"
+  "Buy on clone" -> "60-second projection"
+  "60-second projection" -> "Incremental income"
+  "Incremental income" -> "Rank by gain per cent"
+}

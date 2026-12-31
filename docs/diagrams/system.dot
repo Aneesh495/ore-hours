@@ -1,0 +1,13 @@
+digraph system {
+  graph [bgcolor="#141c26", pad="0.25", rankdir=TB, ranksep=0.5, nodesep=0.3, labelloc=t, label="The two entry points", fontcolor="#ffcd82", fontsize=20, fontname="Helvetica Bold"]
+  node [shape=box, style="filled,rounded", fillcolor="#233544", color="#5ebbb7", fontcolor="#ffefd6", fontname="Helvetica", margin="0.16,0.10"]
+  edge [color="#7cccc9", fontcolor="#d4e0e8", fontname="Helvetica", fontsize=11, arrowsize=0.75]
+  "Browser controls" -> "Mine state"
+  "Operator commands" -> "Mine state"
+  "Mine state" -> "Clock and jobs"
+  "Clock and jobs" -> "Production line"
+  "Production line" -> "Cash and inventory"
+  "Cash and inventory" -> "Save slots"
+  "Cash and inventory" -> "Event ledger"
+  "Event ledger" -> "Unit replay"
+}

@@ -4,6 +4,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { parse, save as encodeSave } from "../src/save.js";
 import { play } from "./strategy.js";
+import { measureAudio } from "./audio-check.js";
 const path = process.argv[2] || "dist/Ore-Hours.html";
 const executablePath =
   process.env.CHROME ||
@@ -33,9 +34,12 @@ try {
   await context.route(/^https?:/, (route) => route.abort());
   const page = await context.newPage();
   await page.addInitScript(() => {
-    window.padButtons = Array.from({ length: 10 }, () => ({ pressed: false }));
+    window.padButtons = Array.from({ length: 17 }, () => ({ pressed: false }));
     Object.defineProperty(navigator, "getGamepads", {
-      value: () => [{ buttons: window.padButtons }],
+      value: () => {
+        window.readPad = window.padButtons.map((b) => b.pressed);
+        return [{ index: 0, buttons: window.padButtons, axes: [0, 0] }];
+      },
     });
   });
   page.setDefaultTimeout(10000);
@@ -60,14 +64,19 @@ try {
     fullPage: true,
   });
   assert.equal(await text("dispatch"), "Ship now");
+  const sound = await measureAudio(page);
   await click("sound");
   await page.waitForFunction(
     () => document.querySelector("#music").currentTime > 0,
   );
+  await page.locator("#crank").focus();
+  await page.keyboard.press("Space");
+  await page.waitForFunction(
+    () => document.querySelector("#effect").currentTime > 0,
+  );
   await click("sound");
   assert.equal(await text("sound"), "Sound off");
   await page.locator("#crank").focus();
-  await page.keyboard.press("Space");
   await page.waitForFunction(
     () => document.querySelector("#shift").textContent !== "00:00:00",
   );
@@ -79,7 +88,16 @@ try {
   );
   await page.evaluate(() => (window.padButtons[0].pressed = false));
   for (let i = 0; i < 4; i++) await page.keyboard.press("Space");
-  await click("sell");
+  const tap = async (index) => {
+    await page.evaluate((i) => (window.padButtons[i].pressed = true), index);
+    await page.waitForFunction((i) => window.readPad[i], index);
+    await page.evaluate((i) => (window.padButtons[i].pressed = false), index);
+    await page.waitForFunction((i) => !window.readPad[i], index);
+  };
+  await tap(13);
+  assert.equal(await page.evaluate(() => document.activeElement.id), "sell");
+  await tap(0);
+  await tap(1);
   assert.equal(await text("cash"), "$12.00");
   await click("buy-drill");
   await click("speed");
@@ -189,11 +207,13 @@ try {
       "mobile",
       "audio playback",
       "simulated gamepad",
+      "D-pad navigation",
       "custom rule validation",
       "charter",
       "manual dispatch",
     ],
     errors,
+    sound,
   };
   writeFileSync(
     shots + "/" + prefix + "browser.json",

@@ -4,6 +4,7 @@ import { restore, checkpoint } from "./storage.js";
 import { dollars, YEAR } from "./rules.js";
 import { render, el, initView } from "./view.js";
 import { settings } from "./settings.js";
+import { connectController } from "./controller.js";
 
 let s = mine();
 let current = { head: null, slot: null };
@@ -121,20 +122,7 @@ document.addEventListener("keydown", (event) => {
     if (!event.repeat || kind === "crank") action(kind);
   }
 });
-let pressed = [];
-function controller() {
-  const pad = navigator.getGamepads?.()[0];
-  if (!pad || el("options").open) return;
-  const keys = pad.buttons.map((button) => button.pressed);
-  for (const [n, kind] of [
-    [0, "crank"],
-    [2, "sell"],
-    [9, "pause"],
-  ]) {
-    if (keys[n] && !pressed[n]) action(kind);
-  }
-  pressed = keys;
-}
+const controller = connectController(action);
 el("sound").onclick = async () => {
   const music = el("music");
   try {

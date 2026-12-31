@@ -16,6 +16,7 @@ const html = text("src/game.html")
   .replaceAll("assets/copper.webp", () =>
     data("assets/copper.webp", "image/webp"),
   )
+  .replaceAll("assets/crew.webp", () => data("assets/crew.webp", "image/webp"))
   .replaceAll("assets/crank.mp3", () => data("assets/crank.mp3", "audio/mpeg"))
   .replaceAll("assets/shift.mp3", () => data("assets/shift.mp3", "audio/mpeg"));
 mkdirSync("dist", { recursive: true });

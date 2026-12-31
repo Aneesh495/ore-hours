@@ -11,24 +11,27 @@
   <body>
     <header>
       <div class="brand"><span aria-hidden="true">⛏</span> ORE HOURS</div>
-      <div id="cash"></div>
+      <div class="balance"><b id="cash"></b><small id="rate"></small></div>
       <div class="tools">
         <button id="pause" data-act="pause">Pause</button>
         <button id="speed" data-act="speed">1×</button>
         <button id="sound" aria-pressed="false">Sound off</button>
+        <button id="settings">Save &amp; settings</button>
       </div>
     </header>
     <main>
-      <section class="left">
+      <section class="left" aria-label="Mine">
         <div class="scene">
           <img
             src="assets/copper.webp"
             alt="A red-scarved miner beside a brass drill cutting into a copper seam"
           />
           <div class="location">
-            <b id="place">Copper Hollow</b><small id="depth">18 m below</small>
+            <b id="place"></b><small id="depth"></small>
           </div>
+          <div id="shift"></div>
           <div id="popup" aria-hidden="true"></div>
+          <div id="sparks" aria-hidden="true"></div>
         </div>
         <div class="controls">
           <button id="crank" data-act="crank">
@@ -38,19 +41,65 @@
         </div>
         <div id="status" role="status"></div>
         <section class="panel">
-          <h2>Production line</h2>
-          <div id="line"></div>
-          <div class="tools">
-            <button id="feed" data-act="feed"></button
-            ><button id="ship" data-act="ship"></button>
+          <div class="row">
+            <h2>Production line</h2>
+            <b id="limit"></b>
           </div>
+          <div id="line"></div>
+          <div class="row">
+            <div class="tools">
+              <button id="feed" data-act="feed"></button
+              ><button id="ship" data-act="ship"></button
+              ><button id="dispatch" data-act="dispatch">Ship now</button>
+            </div>
+            <div id="market"></div>
+          </div>
+          <div id="meters"></div>
         </section>
+        <div class="panel row" id="forecast"></div>
       </section>
       <aside class="panel">
-        <h2>Workshop</h2>
+        <nav aria-label="Mine management">
+          <button data-page="workshop" aria-pressed="true">Workshop</button>
+          <button data-page="office" aria-pressed="false">Operations</button>
+          <button data-page="journal" aria-pressed="false">Logbook</button>
+        </nav>
+        <div id="goal"></div>
         <div id="shop"></div>
+        <div id="office" hidden></div>
+        <div id="journal" hidden></div>
       </aside>
     </main>
+    <dialog id="options" aria-labelledby="settings-title">
+      <form method="dialog" class="row">
+        <h2 id="settings-title">Save &amp; settings</h2>
+        <button>Close</button>
+      </form>
+      <div id="save-info"></div>
+      <div class="tools">
+        <button id="export">Export save</button>
+        <button id="import">Import save</button>
+        <input type="file" id="upload" accept=".json,application/json" hidden />
+        <button id="motion" aria-pressed="false">Reduce motion</button>
+      </div>
+      <p>
+        Space cranks. S sells. P pauses. Use Tab and Enter to navigate. On a
+        controller, use A to crank, X to sell and Start to pause.
+      </p>
+      <h2>Challenges</h2>
+      <div id="scenarios" class="tools"></div>
+      <form id="editor">
+        <h3>Design a shift</h3>
+        <div id="fields"></div>
+        <div class="tools">
+          <button type="submit">Start challenge</button
+          ><button type="button" id="download-rule">Export rules</button>
+          <button type="button" id="load-rule">Import rules</button
+          ><input type="file" id="rule-file" accept=".json" hidden />
+        </div>
+      </form>
+      <p id="notice" role="status"></p>
+    </dialog>
     <audio id="music" loop preload="none" src="assets/shift.mp3"></audio>
     <audio id="effect" preload="none" src="assets/crank.mp3"></audio>
     <script>

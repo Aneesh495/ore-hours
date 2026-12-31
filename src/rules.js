@@ -2,7 +2,12 @@ export const VERSION = 1;
 export const YEAR = 365 * 86400;
 export const OFFLINE_LIMIT = 72 * 3600;
 export const stages = [
-  { name: "Copper Hollow", depth: 18, goal: 30, objective: "Sell 30 ore" },
+  {
+    name: "Copper Hollow",
+    depth: 18,
+    goal: 30,
+    objective: "Sell or ship 30 units",
+  },
   { name: "Slate Crossing", depth: 82, goal: 60, objective: "Ship 60 ingots" },
   {
     name: "Ember Fault",
@@ -56,7 +61,7 @@ export const equipment = {
     base: 4000,
     max: 10,
     stage: 0,
-    detail: "+1 ingot/s · needs 1 power",
+    detail: "+1 melt/s · needs 1 power",
   },
   shed: {
     name: "Ore bins",

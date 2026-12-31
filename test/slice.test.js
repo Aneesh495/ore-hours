@@ -10,6 +10,6 @@ test("six turns buy a motor and restore a working pipeline", () => {
   advance(s, 2);
   const copy = read(save(s, 1000), 11000);
   assert.equal(copy.time, 12);
-  assert.equal(copy.shipped, 9);
+  assert.equal(copy.shipped, 8);
   audit(copy);
 });

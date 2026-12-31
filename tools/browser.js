@@ -5,6 +5,7 @@ import assert from "node:assert/strict";
 import { parse, save as encodeSave } from "../src/save.js";
 import { play } from "./strategy.js";
 import { measureAudio } from "./audio-check.js";
+import { checkStudy } from "./playtest-check.js";
 const path = process.argv[2] || "dist/Ore-Hours.html";
 const executablePath =
   process.env.CHROME ||
@@ -185,7 +186,16 @@ try {
   await click("dispatch");
   assert.ok((await state()).shipped > 0);
   assert.deepEqual(errors, []);
+  const before = await page.evaluate(() =>
+    localStorage.getItem("ore-hours.head"),
+  );
+  const study = await checkStudy(context, path);
+  assert.equal(
+    await page.evaluate(() => localStorage.getItem("ore-hours.head")),
+    before,
+  );
   const result = {
+    study,
     engine: name,
     network: name === "webkit" ? "blocked HTTP(S) routes" : "offline context",
     browser: browser.version(),

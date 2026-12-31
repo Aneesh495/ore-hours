@@ -21,4 +21,9 @@ const html = text("src/game.html")
   .replaceAll("assets/shift.mp3", () => data("assets/shift.mp3", "audio/mpeg"));
 mkdirSync("dist", { recursive: true });
 writeFileSync("dist/Ore-Hours.html", html);
-console.log("Built dist/Ore-Hours.html");
+const version = JSON.parse(text("package.json")).version;
+writeFileSync(
+  "dist/Ore-Hours-Playtest.html",
+  html.replace("<body>", '<body data-playtest="' + version + '">'),
+);
+console.log("Built dist/Ore-Hours.html and dist/Ore-Hours-Playtest.html");

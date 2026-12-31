@@ -3,7 +3,7 @@ import { scenarios, standard, challenge } from "./challenge.js";
 import { MAX_SAVE } from "./save.js";
 import { requireRule } from "./rules.js";
 
-function download(name, body) {
+export function download(name, body) {
   const a = document.createElement("a");
   a.download = name;
   a.href = URL.createObjectURL(new Blob([body], { type: "application/json" }));

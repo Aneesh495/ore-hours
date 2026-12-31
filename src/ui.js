@@ -5,7 +5,9 @@ import { dollars, YEAR } from "./rules.js";
 import { render, el, initView } from "./view.js";
 import { settings } from "./settings.js";
 import { connectController } from "./controller.js";
+import { playtest } from "./playtest.js";
 
+const study = playtest();
 let s = mine();
 let current = { head: null, slot: null };
 let id = crypto.randomUUID();
@@ -33,14 +35,14 @@ function resumeShift(data) {
   last = performance.now();
 }
 try {
-  current = restore(localStorage);
+  if (!study) current = restore(localStorage);
   if (current.head) resumeShift(current.head);
   if (current.recovered) message = "Recovered the previous valid checkpoint.";
 } catch (error) {
   warning = error.message + " Export to keep this session.";
 }
 function persist() {
-  if (warning || !dirty) return;
+  if (warning || !dirty || study) return;
   try {
     current = checkpoint(localStorage, current, s, wall, id);
     dirty = false;
@@ -49,6 +51,7 @@ function persist() {
   }
 }
 function redraw() {
+  study?.observe(s);
   render(s, warning || message);
 }
 function action(kind, arg) {
@@ -60,6 +63,7 @@ function action(kind, arg) {
       return;
     const before = s.mined;
     act(s, kind, arg);
+    study?.observe(s, kind);
     message = "";
     dirty = true;
     wall = Math.max(wall, Date.now());
@@ -80,6 +84,7 @@ function action(kind, arg) {
     }
     persist();
   } catch (error) {
+    study?.failure();
     message = error.message;
   }
   redraw();
@@ -122,7 +127,7 @@ document.addEventListener("keydown", (event) => {
     if (!event.repeat || kind === "crank") action(kind);
   }
 });
-const controller = connectController(action);
+const controller = connectController(action, () => study?.controller());
 el("sound").onclick = async () => {
   const music = el("music");
   try {
@@ -134,54 +139,57 @@ el("sound").onclick = async () => {
     message = "Audio unavailable.";
     redraw();
   }
+  study?.observe(s);
   el("sound").textContent = music.paused ? "Sound off" : "Sound on";
   el("sound").setAttribute("aria-pressed", !music.paused);
 };
-settings({
-  start(config) {
-    s = mine(config);
-    wall = Date.now();
-    last = performance.now();
-    message = "";
-    dirty = true;
-    persist();
-    select("workshop");
-  },
-  replace(body) {
-    const data = parse(body);
-    const status = relation(current.head, data);
-    if (status === "duplicate") throw Error("Already loaded this checkpoint.");
-    if (
-      !confirm(
-        "Import " +
-          data.s.config.name +
-          " · " +
-          status +
-          " revision " +
-          data.revision +
-          "? This replaces the current shift.",
+if (!study)
+  settings({
+    start(config) {
+      s = mine(config);
+      wall = Date.now();
+      last = performance.now();
+      message = "";
+      dirty = true;
+      persist();
+      select("workshop");
+    },
+    replace(body) {
+      const data = parse(body);
+      const status = relation(current.head, data);
+      if (status === "duplicate")
+        throw Error("Already loaded this checkpoint.");
+      if (
+        !confirm(
+          "Import " +
+            data.s.config.name +
+            " · " +
+            status +
+            " revision " +
+            data.revision +
+            "? This replaces the current shift.",
+        )
       )
-    )
-      return;
-    resumeShift(data);
-    persist();
-    el("options").close();
-    select("workshop");
-  },
-  exportSave: () => save(s, wall, current.head, id),
-  info: () =>
-    warning ||
-    s.config.name +
-      " · revision " +
-      (current.head?.revision || 0) +
-      " · up to 72 hours away",
-});
+        return;
+      resumeShift(data);
+      persist();
+      el("options").close();
+      select("workshop");
+    },
+    exportSave: () => save(s, wall, current.head, id),
+    info: () =>
+      warning ||
+      s.config.name +
+        " · revision " +
+        (current.head?.revision || 0) +
+        " · up to 72 hours away",
+  });
 function time() {
   const now = performance.now();
   const elapsed = Math.floor((now - last) / 1000);
   if (!elapsed) return;
   last += elapsed * 1000;
-  if (s.paused || s.time === YEAR) return;
+  if (s.paused || s.time === YEAR || (study && !study.active)) return;
   if (elapsed > 10) {
     const report = resume(s, wall, Date.now());
     wall = report.wall;
@@ -203,7 +211,11 @@ document.addEventListener("visibilitychange", () => {
 });
 window.addEventListener("pagehide", persist);
 window.addEventListener("storage", (event) => {
-  if (event.key === "ore-hours.head" && event.newValue !== current.slot) {
+  if (
+    !study &&
+    event.key === "ore-hours.head" &&
+    event.newValue !== current.slot
+  ) {
     warning = "Another tab saved this mine. Export a copy and reload.";
     redraw();
   }

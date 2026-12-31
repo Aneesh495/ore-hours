@@ -11,7 +11,7 @@ function move(direction) {
     index < 0 ? 0 : (index + direction + buttons.length) % buttons.length;
   buttons[next].focus();
 }
-export function connectController(action) {
+export function connectController(action, onUse) {
   let held = new Set();
   let padIndex = null;
   let navigating = false;
@@ -38,6 +38,7 @@ export function connectController(action) {
     if (x < -0.65 || y < -0.65) pressed.add(12);
     if (x > 0.65 || y > 0.65) pressed.add(13);
     const edge = (n) => pressed.has(n) && !held.has(n);
+    if (pressed.size) onUse();
     if (edge(12) || edge(14)) {
       move(-1);
       navigating = true;

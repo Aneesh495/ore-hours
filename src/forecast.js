@@ -21,16 +21,11 @@ export function bottleneck(s) {
     ["Power", Math.floor(c.power / 2)],
     ["Cooling", Math.floor(c.cooling / (1 + c.heat))],
   ];
-  const min = limits.reduce((a, b) => (a[1] <= b[1] ? a : b))[1];
+  if (!s.heat) limits.pop();
+  const min = Math.min(...limits.map(([, n]) => n));
   return limits
-    .filter(
-      (entry, index) =>
-        entry[1] === min &&
-        (index < 4 ||
-          (index === 4 && c.power < 2 * min + 2) ||
-          (index === 5 && s.heat > 0)),
-    )
-    .map((entry) => entry[0])
+    .filter(([, n]) => n === min)
+    .map(([name]) => name)
     .join(" + ");
 }
 export function projection(s, seconds = 60) {

@@ -124,6 +124,9 @@ export function work(s, kind, arg) {
         "Choose another layout after reaching Slate Crossing.",
       );
       pay(s, 4000n);
+      const before = s.layout === "clean" ? 10 : 5;
+      const after = arg === "clean" ? 10 : 5;
+      s.dust = Math.floor((s.dust * after) / before);
       s.layout = arg;
       s.service = 5;
       break;
@@ -222,6 +225,7 @@ export function jobs(s) {
     s.order = null;
   }
   if (s.expedition && s.time >= s.expedition.arrival) {
+    if (s.expedition.key === "ridge") s.grade = Math.floor((s.grade * 3) / 4);
     s.discoveries.push(s.expedition.key);
     s.history.push([s.time, "returned", s.expedition.key]);
     s.expedition = null;

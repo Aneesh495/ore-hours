@@ -76,6 +76,25 @@ export function validate(s) {
   unique(s.research, studies);
   unique(s.discoveries, trips);
   valid(s.returns === s.discoveries.length);
+  valid(
+    s.grade < (s.discoveries.includes("ridge") ? 3 : 4) &&
+      s.dust < (s.layout === "clean" ? 10 : 5),
+  );
+  valid(!s.stage || s.sold + s.shipped >= 30);
+  valid(s.stage < 2 || s.shipped >= 60);
+  valid(s.stage < 3 || s.contracts >= 3);
+  valid(s.stage < 4 || s.returns >= 2);
+  valid(s.stage < 5 || s.shipped >= 1500);
+  valid(s.finished !== null || s.stage < 5 || s.shipped < 5000);
+  valid(
+    s.result === null
+      ? s.shipped < s.config.target &&
+          (!s.config.deadline || s.time < s.config.deadline)
+      : s.result === -1
+        ? s.config.deadline > 0 && s.time >= s.config.deadline
+        : s.shipped >= s.config.target,
+  );
+  valid(s.rich <= s.bars);
   if (s.expedition !== null) {
     exact(s.expedition, ["key", "arrival"]);
     valid(
